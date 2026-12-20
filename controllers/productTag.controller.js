@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { ProductTag } = require("../model/productTagSchema")
 const { Tag } = require("../model/tagSchema")
 const { Product } = require("../model/productSchema")
@@ -11,11 +11,11 @@ const createProductTag = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.tag_id && !(await Tag.exists({ _id: value.tag_id }))) {
+        if (value.tag_id && !(await Tag.findById(value.tag_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Teg topilmadi" })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
@@ -41,11 +41,11 @@ const getProductTags = async (req, res, next) => {
 const getProductTagById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await ProductTag.findOne({ _id: id })
+        const record = await ProductTag.findById(id)
             .populate("tag_id")
             .populate("product_id")
         if (!record) {
@@ -61,7 +61,7 @@ const getProductTagById = async (req, res, next) => {
 const updateProductTag = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -70,16 +70,16 @@ const updateProductTag = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.tag_id && !(await Tag.exists({ _id: value.tag_id }))) {
+        if (value.tag_id && !(await Tag.findById(value.tag_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Teg topilmadi" })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
-        const record = await ProductTag.findOneAndUpdate(
-            { _id: id },
+        const record = await ProductTag.findByIdAndUpdate(
+            id,
             value,
             { returnDocument: "after", runValidators: true }
         )
@@ -98,11 +98,11 @@ const updateProductTag = async (req, res, next) => {
 const deleteProductTag = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await ProductTag.findOneAndDelete({ _id: id })
+        const record = await ProductTag.findByIdAndDelete(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Mahsulot tegi topilmadi" })
         }

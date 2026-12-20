@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { CartItem } = require("../model/cartItemSchema")
 const { Product } = require("../model/productSchema")
 const { cartItemValidationSchema, updateCartItemValidationSchema } = require("../validation/cartItemValidation")
@@ -10,7 +10,7 @@ const createCartItem = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
@@ -36,7 +36,7 @@ const getCartItems = async (req, res, next) => {
 const getCartItemById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -56,7 +56,7 @@ const getCartItemById = async (req, res, next) => {
 const updateCartItem = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -65,7 +65,7 @@ const updateCartItem = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
@@ -89,7 +89,7 @@ const updateCartItem = async (req, res, next) => {
 const deleteCartItem = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 

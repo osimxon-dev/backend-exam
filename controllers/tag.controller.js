@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Tag } = require("../model/tagSchema")
 const { ProductTag } = require("../model/productTagSchema")
 const { tagValidationSchema, updateTagValidationSchema } = require("../validation/tagValidation")
@@ -30,11 +30,11 @@ const getTags = async (req, res, next) => {
 const getTagById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Tag.findOne({ _id: id })
+        const record = await Tag.findById(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Teg topilmadi" })
         }
@@ -48,7 +48,7 @@ const getTagById = async (req, res, next) => {
 const updateTag = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -57,8 +57,8 @@ const updateTag = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        const record = await Tag.findOneAndUpdate(
-            { _id: id },
+        const record = await Tag.findByIdAndUpdate(
+            id,
             value,
             { returnDocument: "after", runValidators: true }
         )
@@ -75,15 +75,15 @@ const updateTag = async (req, res, next) => {
 const deleteTag = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (await ProductTag.exists({ tag_id: id })) {
+        if (await ProductTag.findOne({ tag_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Teg boshqa yozuvga bog'langan" })
         }
 
-        const record = await Tag.findOneAndDelete({ _id: id })
+        const record = await Tag.findByIdAndDelete(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Teg topilmadi" })
         }

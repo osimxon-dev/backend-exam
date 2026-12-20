@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Review } = require("../model/reviewSchema")
 const { Product } = require("../model/productSchema")
 const { reviewValidationSchema, updateReviewValidationSchema } = require("../validation/reviewValidation")
@@ -10,7 +10,7 @@ const createReview = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
@@ -36,11 +36,11 @@ const getReviews = async (req, res, next) => {
 const getReviewById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Review.findOne({ _id: id })
+        const record = await Review.findById(id)
             .populate("product_id")
             .populate("user_id", "first_name last_name")
         if (!record) {
@@ -56,7 +56,7 @@ const getReviewById = async (req, res, next) => {
 const updateReview = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -65,7 +65,7 @@ const updateReview = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
@@ -89,7 +89,7 @@ const updateReview = async (req, res, next) => {
 const deleteReview = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 

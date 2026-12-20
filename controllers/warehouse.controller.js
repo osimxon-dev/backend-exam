@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Warehouse } = require("../model/warehouseSchema")
 const { Inventory } = require("../model/inventorySchema")
 const { warehouseValidationSchema, updateWarehouseValidationSchema } = require("../validation/warehouseValidation")
@@ -30,11 +30,11 @@ const getWarehouses = async (req, res, next) => {
 const getWarehouseById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Warehouse.findOne({ _id: id })
+        const record = await Warehouse.findById(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Ombor topilmadi" })
         }
@@ -48,7 +48,7 @@ const getWarehouseById = async (req, res, next) => {
 const updateWarehouse = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -57,8 +57,8 @@ const updateWarehouse = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        const record = await Warehouse.findOneAndUpdate(
-            { _id: id },
+        const record = await Warehouse.findByIdAndUpdate(
+            id,
             value,
             { returnDocument: "after", runValidators: true }
         )
@@ -75,15 +75,15 @@ const updateWarehouse = async (req, res, next) => {
 const deleteWarehouse = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (await Inventory.exists({ warehouse_id: id })) {
+        if (await Inventory.findOne({ warehouse_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Ombor boshqa yozuvga bog'langan" })
         }
 
-        const record = await Warehouse.findOneAndDelete({ _id: id })
+        const record = await Warehouse.findByIdAndDelete(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Ombor topilmadi" })
         }

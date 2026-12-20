@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Brand } = require("../model/brandSchema")
 const { Category } = require("../model/categorySchema")
 const { Product } = require("../model/productSchema")
@@ -22,11 +22,11 @@ const createProduct = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.category_id !== undefined && !(await Category.exists({ _id: value.category_id }))) {
+        if (value.category_id !== undefined && !(await Category.findById(value.category_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Kategoriya topilmadi" })
         }
 
-        if (value.brand_id && !(await Brand.exists({ _id: value.brand_id }))) {
+        if (value.brand_id && !(await Brand.findById(value.brand_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Brend topilmadi" })
         }
 
@@ -53,7 +53,7 @@ const getProductById = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -74,7 +74,7 @@ const updateProduct = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -83,11 +83,11 @@ const updateProduct = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.category_id !== undefined && !(await Category.exists({ _id: value.category_id }))) {
+        if (value.category_id !== undefined && !(await Category.findById(value.category_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Kategoriya topilmadi" })
         }
 
-        if (value.brand_id && !(await Brand.exists({ _id: value.brand_id }))) {
+        if (value.brand_id && !(await Brand.findById(value.brand_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Brend topilmadi" })
         }
 
@@ -112,13 +112,14 @@ const deleteProduct = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
         const filter = { product_id: id }
-        if (await ProductTag.exists(filter) || await Inventory.exists(filter) || await CartItem.exists(filter) ||
-            await OrderItem.exists(filter) || await Review.exists(filter)) {
+        if (await ProductTag.findOne(filter).select("_id") || await Inventory.findOne(filter).select("_id") ||
+            await CartItem.findOne(filter).select("_id") || await OrderItem.findOne(filter).select("_id") ||
+            await Review.findOne(filter).select("_id")) {
             return res.status(409).json({ success: false, message: "Mahsulotga bog'langan yozuvlar bor" })
         }
 

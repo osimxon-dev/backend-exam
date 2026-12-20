@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Address } = require("../model/addressSchema")
 const { Order } = require("../model/orderSchema")
 const { addressValidationSchema, updateAddressValidationSchema } = require("../validation/addressValidation")
@@ -31,7 +31,7 @@ const getAddresses = async (req, res, next) => {
 const getAddressById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -50,7 +50,7 @@ const getAddressById = async (req, res, next) => {
 const updateAddress = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -78,15 +78,15 @@ const updateAddress = async (req, res, next) => {
 const deleteAddress = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (!(await Address.exists({ _id: id, user_id: req.user._id }))) {
+        if (!(await Address.findOne({ _id: id, user_id: req.user._id }).select("_id"))) {
             return res.status(404).json({ success: false, message: "Manzil topilmadi" })
         }
 
-        if (await Order.exists({ address_id: id })) {
+        if (await Order.findOne({ address_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Manzil boshqa yozuvga bog'langan" })
         }
 

@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Coupon } = require("../model/couponSchema")
 const { Order } = require("../model/orderSchema")
 const { couponValidationSchema, updateCouponValidationSchema } = require("../validation/couponValidation")
@@ -33,11 +33,11 @@ const getCoupons = async (req, res, next) => {
 const getCouponById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Coupon.findOne({ _id: id })
+        const record = await Coupon.findById(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Kupon topilmadi" })
         }
@@ -51,7 +51,7 @@ const getCouponById = async (req, res, next) => {
 const updateCoupon = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -78,7 +78,7 @@ const updateCoupon = async (req, res, next) => {
             { returnDocument: "after", runValidators: true }
         )
         if (!record) {
-            if (await Coupon.exists({ _id: id })) {
+            if (await Coupon.findById(id).select("_id")) {
                 return res.status(400).json({ success: false, message: "Kuponning tugash sanasi boshlanishidan oldin" })
             }
             return res.status(404).json({ success: false, message: "Kupon topilmadi" })
@@ -93,15 +93,15 @@ const updateCoupon = async (req, res, next) => {
 const deleteCoupon = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (await Order.exists({ coupon_id: id })) {
+        if (await Order.findOne({ coupon_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Kupon boshqa yozuvga bog'langan" })
         }
 
-        const record = await Coupon.findOneAndDelete({ _id: id })
+        const record = await Coupon.findByIdAndDelete(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Kupon topilmadi" })
         }

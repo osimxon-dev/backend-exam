@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Payment } = require("../model/paymentSchema")
 const { Order } = require("../model/orderSchema")
 const { paymentValidationSchema, updatePaymentValidationSchema } = require("../validation/paymentValidation")
@@ -10,7 +10,7 @@ const createPayment = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.order_id && !(await Order.exists({ _id: value.order_id, user_id: req.user._id }))) {
+        if (value.order_id && !(await Order.findOne({ _id: value.order_id, user_id: req.user._id }).select("_id"))) {
             return res.status(400).json({ success: false, message: "Buyurtma topilmadi" })
         }
 
@@ -36,7 +36,7 @@ const getPayments = async (req, res, next) => {
 const getPaymentById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -56,7 +56,7 @@ const getPaymentById = async (req, res, next) => {
 const updatePayment = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -65,7 +65,7 @@ const updatePayment = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.order_id && !(await Order.exists({ _id: value.order_id, user_id: req.user._id }))) {
+        if (value.order_id && !(await Order.findOne({ _id: value.order_id, user_id: req.user._id }).select("_id"))) {
             return res.status(400).json({ success: false, message: "Buyurtma topilmadi" })
         }
 
@@ -89,7 +89,7 @@ const updatePayment = async (req, res, next) => {
 const deletePayment = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 

@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Brand } = require("../model/brandSchema")
 const { Product } = require("../model/productSchema")
 const { brandValidationSchema, updateBrandValidationSchema } = require("../validation/brandValidation")
@@ -31,7 +31,7 @@ const getBrandById = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -50,7 +50,7 @@ const updateBrand = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -78,11 +78,11 @@ const deleteBrand = async (req, res, next) => {
     try {
         const { id } = req.params
 
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (await Product.exists({ brand_id: id })) {
+        if (await Product.findOne({ brand_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Brend mahsulotga bog'langan" })
         }
 

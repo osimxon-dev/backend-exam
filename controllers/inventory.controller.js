@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Inventory } = require("../model/inventorySchema")
 const { Product } = require("../model/productSchema")
 const { Warehouse } = require("../model/warehouseSchema")
@@ -11,11 +11,11 @@ const createInventory = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
-        if (value.warehouse_id && !(await Warehouse.exists({ _id: value.warehouse_id }))) {
+        if (value.warehouse_id && !(await Warehouse.findById(value.warehouse_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Ombor topilmadi" })
         }
 
@@ -41,11 +41,11 @@ const getInventory = async (req, res, next) => {
 const getInventoryById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Inventory.findOne({ _id: id })
+        const record = await Inventory.findById(id)
             .populate("product_id")
             .populate("warehouse_id")
         if (!record) {
@@ -61,7 +61,7 @@ const getInventoryById = async (req, res, next) => {
 const updateInventory = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -70,16 +70,16 @@ const updateInventory = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.product_id && !(await Product.exists({ _id: value.product_id }))) {
+        if (value.product_id && !(await Product.findById(value.product_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Mahsulot topilmadi" })
         }
 
-        if (value.warehouse_id && !(await Warehouse.exists({ _id: value.warehouse_id }))) {
+        if (value.warehouse_id && !(await Warehouse.findById(value.warehouse_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Ombor topilmadi" })
         }
 
-        const record = await Inventory.findOneAndUpdate(
-            { _id: id },
+        const record = await Inventory.findByIdAndUpdate(
+            id,
             { ...value, updated_at: new Date() },
             { returnDocument: "after", runValidators: true }
         )
@@ -98,11 +98,11 @@ const updateInventory = async (req, res, next) => {
 const deleteInventory = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        const record = await Inventory.findOneAndDelete({ _id: id })
+        const record = await Inventory.findByIdAndDelete(id)
         if (!record) {
             return res.status(404).json({ success: false, message: "Ombor qoldig‘i topilmadi" })
         }

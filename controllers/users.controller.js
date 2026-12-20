@@ -1,5 +1,5 @@
 const { randomBytes } = require("node:crypto")
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const { User } = require("../model/userSchema")
@@ -72,7 +72,7 @@ const requireLogin = async (req, res, next) => {
 
 const requireUser = (req, res, next) => {
     const { id } = req.params
-    if (id !== undefined && !isObjectIdOrHexString(id)) {
+    if (id !== undefined && !mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
     }
 
@@ -131,11 +131,12 @@ const updateUser = async (req, res, next) => {
 const deleteUser = async (req, res, next) => {
     try {
         const filter = { user_id: req.user.id }
-        if (await Address.exists(filter) || await CartItem.exists(filter) || await Order.exists(filter) || await Review.exists(filter)) {
+        if (await Address.findOne(filter).select("_id") || await CartItem.findOne(filter).select("_id") ||
+            await Order.findOne(filter).select("_id") || await Review.findOne(filter).select("_id")) {
             return res.status(409).json({ success: false, message: "Foydalanuvchiga bog'langan yozuvlar bor" })
         }
 
-        await User.deleteOne({ _id: req.user.id })
+        await User.findByIdAndDelete(req.user.id)
         return res.json({ success: true, message: "Foydalanuvchi o'chirildi" })
     } catch (error) {
         next(error)

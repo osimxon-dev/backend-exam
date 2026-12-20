@@ -1,4 +1,4 @@
-const { isObjectIdOrHexString } = require("mongoose")
+const mongoose = require("mongoose")
 const { Order } = require("../model/orderSchema")
 const { Address } = require("../model/addressSchema")
 const { Coupon } = require("../model/couponSchema")
@@ -13,11 +13,11 @@ const createOrder = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.address_id && !(await Address.exists({ _id: value.address_id, user_id: req.user._id }))) {
+        if (value.address_id && !(await Address.findOne({ _id: value.address_id, user_id: req.user._id }).select("_id"))) {
             return res.status(400).json({ success: false, message: "Manzil topilmadi" })
         }
 
-        if (value.coupon_id && !(await Coupon.exists({ _id: value.coupon_id }))) {
+        if (value.coupon_id && !(await Coupon.findById(value.coupon_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Kupon topilmadi" })
         }
 
@@ -44,7 +44,7 @@ const getOrders = async (req, res, next) => {
 const getOrderById = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -65,7 +65,7 @@ const getOrderById = async (req, res, next) => {
 const updateOrder = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
@@ -74,11 +74,11 @@ const updateOrder = async (req, res, next) => {
             return res.status(400).json({ success: false, message: error.details[0].message })
         }
 
-        if (value.address_id && !(await Address.exists({ _id: value.address_id, user_id: req.user._id }))) {
+        if (value.address_id && !(await Address.findOne({ _id: value.address_id, user_id: req.user._id }).select("_id"))) {
             return res.status(400).json({ success: false, message: "Manzil topilmadi" })
         }
 
-        if (value.coupon_id && !(await Coupon.exists({ _id: value.coupon_id }))) {
+        if (value.coupon_id && !(await Coupon.findById(value.coupon_id).select("_id"))) {
             return res.status(400).json({ success: false, message: "Kupon topilmadi" })
         }
 
@@ -103,15 +103,15 @@ const updateOrder = async (req, res, next) => {
 const deleteOrder = async (req, res, next) => {
     try {
         const { id } = req.params
-        if (!isObjectIdOrHexString(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ success: false, message: "ID formati noto'g'ri" })
         }
 
-        if (!(await Order.exists({ _id: id, user_id: req.user._id }))) {
+        if (!(await Order.findOne({ _id: id, user_id: req.user._id }).select("_id"))) {
             return res.status(404).json({ success: false, message: "Buyurtma topilmadi" })
         }
 
-        if (await OrderItem.exists({ order_id: id }) || await Payment.exists({ order_id: id })) {
+        if (await OrderItem.findOne({ order_id: id }).select("_id") || await Payment.findOne({ order_id: id }).select("_id")) {
             return res.status(409).json({ success: false, message: "Buyurtma boshqa yozuvga bog'langan" })
         }
 

@@ -9,7 +9,7 @@ const createCategory = async (req, res, next) => {
         }
 
         const { id, parent_id, name, slug } = value
-        if (parent_id && (parent_id === id || !(await Category.exists({ _id: parent_id })))) {
+        if (parent_id && (parent_id === id || !(await Category.findById(parent_id).select("_id")))) {
             return res.status(400).json({ success: false, message: "Asosiy kategoriya noto'g'ri" })
         }
 
