@@ -1,0 +1,225 @@
+const { Router } = require("express")
+const payments = Router()
+
+const { createPayment, getPayments, getPaymentById, updatePayment, deletePayment } = require("../controllers/payment.controller")
+const { requireLogin } = require("../controllers/users.controller")
+
+/**
+ * @swagger
+ * tags:
+ *   - name: Payments
+ *     description: To‘lov amallari
+ */
+
+/**
+ * @swagger
+ * /payments/addPayment:
+ *   post:
+ *     summary: To‘lov qo‘shish
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             additionalProperties: false
+ *             required: [order_id, amount, method]
+ *             properties:
+ *               order_id:
+ *                 type: string
+ *                 pattern: '^[0-9a-fA-F]{24}$'
+ *                 description: Buyurtma ID si
+ *               amount:
+ *                 oneOf:
+ *                   - type: string
+ *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
+ *                   - type: number
+ *                     minimum: 0
+ *                     maximum: 9999999999.99
+ *                     multipleOf: 0.01
+ *                 example: '10000.00'
+ *               method:
+ *                 type: string
+ *                 maxLength: 20
+ *               status:
+ *                 type: string
+ *                 maxLength: 20
+ *                 default: "pending"
+ *               transaction_code:
+ *                 type: string
+ *                 maxLength: 64
+ *                 nullable: true
+ *               paid_at:
+ *                 type: string
+ *                 format: date-time
+ *                 nullable: true
+ *     responses:
+ *       '201':
+ *         description: Qo‘shildi
+ *       '400':
+ *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
+ *       '401':
+ *         description: JWT token kerak
+ *       '409':
+ *         description: Takroriy yoki bog‘langan yozuv
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.post("/addPayment", requireLogin, createPayment)
+
+/**
+ * @swagger
+ * /payments/getPayments:
+ *   get:
+ *     summary: To‘lov ro‘yxatini olish
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       '200':
+ *         description: Ro‘yxat qaytarildi
+ *       '401':
+ *         description: JWT token kerak
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.get("/getPayments", requireLogin, getPayments)
+
+/**
+ * @swagger
+ * /payments/getPaymentById/{id}:
+ *   get:
+ *     summary: To‘lov ID bo‘yicha olish
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: MongoDB ObjectId
+ *         schema:
+ *           type: string
+ *           pattern: '^[0-9a-fA-F]{24}$'
+ *     responses:
+ *       '200':
+ *         description: Yozuv qaytarildi
+ *       '400':
+ *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
+ *       '401':
+ *         description: JWT token kerak
+ *       '404':
+ *         description: Yozuv topilmadi
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
+
+/**
+ * @swagger
+ * /payments/updatePayment/{id}:
+ *   put:
+ *     summary: To‘lov yangilash
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: MongoDB ObjectId
+ *         schema:
+ *           type: string
+ *           pattern: '^[0-9a-fA-F]{24}$'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             additionalProperties: false
+ *             minProperties: 1
+ *             properties:
+ *               order_id:
+ *                 type: string
+ *                 pattern: '^[0-9a-fA-F]{24}$'
+ *                 description: Buyurtma ID si
+ *               amount:
+ *                 oneOf:
+ *                   - type: string
+ *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
+ *                   - type: number
+ *                     minimum: 0
+ *                     maximum: 9999999999.99
+ *                     multipleOf: 0.01
+ *                 example: '10000.00'
+ *               method:
+ *                 type: string
+ *                 maxLength: 20
+ *               status:
+ *                 type: string
+ *                 maxLength: 20
+ *                 default: "pending"
+ *               transaction_code:
+ *                 type: string
+ *                 maxLength: 64
+ *                 nullable: true
+ *               paid_at:
+ *                 type: string
+ *                 format: date-time
+ *                 nullable: true
+ *     responses:
+ *       '200':
+ *         description: Yangilandi
+ *       '400':
+ *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
+ *       '401':
+ *         description: JWT token kerak
+ *       '404':
+ *         description: Yozuv topilmadi
+ *       '409':
+ *         description: Takroriy yoki bog‘langan yozuv
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.put("/updatePayment/:id", requireLogin, updatePayment)
+
+/**
+ * @swagger
+ * /payments/deletePayment/{id}:
+ *   delete:
+ *     summary: To‘lov o‘chirish
+ *     tags: [Payments]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: MongoDB ObjectId
+ *         schema:
+ *           type: string
+ *           pattern: '^[0-9a-fA-F]{24}$'
+ *     responses:
+ *       '200':
+ *         description: O‘chirildi
+ *       '400':
+ *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
+ *       '401':
+ *         description: JWT token kerak
+ *       '404':
+ *         description: Yozuv topilmadi
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.delete("/deletePayment/:id", requireLogin, deletePayment)
+
+module.exports = { payments }
