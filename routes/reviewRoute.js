@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const reviews = Router()
 
-const { createReview, getReviews, getReviewById, updateReview, deleteReview } = require("../controllers/review.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createReview,
+    getReviews,
+    searchReview,
+    getReviewById,
+    updateReview,
+    deleteReview,
+} = require("../controllers/review.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Sharh qo‘shish
  *     tags: [Reviews]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -46,12 +51,12 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-reviews.post("/addReview", requireLogin, createReview)
+reviews.post("/addReview", authenticate, createReview)
 
 /**
  * @swagger
@@ -67,6 +72,32 @@ reviews.post("/addReview", requireLogin, createReview)
  */
 
 reviews.get("/getReviews", getReviews)
+
+/**
+ * @swagger
+ * /reviews/searchReview:
+ *   get:
+ *     summary: Reviews qidiruvi
+ *     tags: [Reviews]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Izoh matni yoki 1 dan 5 gacha baho
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+reviews.get("/searchReview", searchReview)
 
 /**
  * @swagger
@@ -101,8 +132,6 @@ reviews.get("/getReviewById/:id", getReviewById)
  *   put:
  *     summary: Sharh yangilash
  *     tags: [Reviews]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -138,14 +167,14 @@ reviews.get("/getReviewById/:id", getReviewById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-reviews.put("/updateReview/:id", requireLogin, updateReview)
+reviews.put("/updateReview/:id", authenticate, updateReview)
 
 /**
  * @swagger
@@ -153,8 +182,6 @@ reviews.put("/updateReview/:id", requireLogin, updateReview)
  *   delete:
  *     summary: Sharh o‘chirish
  *     tags: [Reviews]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -169,13 +196,13 @@ reviews.put("/updateReview/:id", requireLogin, updateReview)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-reviews.delete("/deleteReview/:id", requireLogin, deleteReview)
+reviews.delete("/deleteReview/:id", authenticate, deleteReview)
 
 module.exports = { reviews }

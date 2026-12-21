@@ -1,8 +1,14 @@
 const { Router } = require("express")
 const inventory = Router()
 
-const { createInventory, getInventory, getInventoryById, updateInventory, deleteInventory } = require("../controllers/inventory.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createInventory,
+    getInventory,
+    getInventoryById,
+    updateInventory,
+    deleteInventory,
+} = require("../controllers/inventory.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +23,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Ombor qoldig‘i qo‘shish
  *     tags: [Inventory]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -46,14 +50,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-inventory.post("/addInventory", requireLogin, createInventory)
+inventory.post("/addInventory", authenticate, createInventory)
 
 /**
  * @swagger
@@ -103,8 +107,6 @@ inventory.get("/getInventoryById/:id", getInventoryById)
  *   put:
  *     summary: Ombor qoldig‘i yangilash
  *     tags: [Inventory]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -140,7 +142,7 @@ inventory.get("/getInventoryById/:id", getInventoryById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -149,7 +151,7 @@ inventory.get("/getInventoryById/:id", getInventoryById)
  *         description: Ichki server xatosi
  */
 
-inventory.put("/updateInventory/:id", requireLogin, updateInventory)
+inventory.put("/updateInventory/:id", authenticate, updateInventory)
 
 /**
  * @swagger
@@ -157,8 +159,6 @@ inventory.put("/updateInventory/:id", requireLogin, updateInventory)
  *   delete:
  *     summary: Ombor qoldig‘i o‘chirish
  *     tags: [Inventory]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -173,13 +173,13 @@ inventory.put("/updateInventory/:id", requireLogin, updateInventory)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-inventory.delete("/deleteInventory/:id", requireLogin, deleteInventory)
+inventory.delete("/deleteInventory/:id", authenticate, deleteInventory)
 
 module.exports = { inventory }

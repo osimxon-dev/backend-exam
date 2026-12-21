@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const orderItems = Router()
 
-const { createOrderItem, getOrderItems, getOrderItemById, updateOrderItem, deleteOrderItem } = require("../controllers/orderItem.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createOrderItem,
+    getOrderItems,
+    searchOrderItem,
+    getOrderItemById,
+    updateOrderItem,
+    deleteOrderItem,
+} = require("../controllers/orderItem.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Buyurtma bandi qo‘shish
  *     tags: [OrderItems]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -41,26 +46,22 @@ const { requireLogin } = require("../controllers/users.controller")
  *                 minimum: 1
  *                 maximum: 2147483647
  *               unit_price:
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                     multipleOf: 0.01
- *                 example: '10000.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 10000
  *     responses:
  *       '201':
  *         description: Qo‘shildi
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-orderItems.post("/addOrderItem", requireLogin, createOrderItem)
+orderItems.post("/addOrderItem", authenticate, createOrderItem)
 
 /**
  * @swagger
@@ -68,18 +69,44 @@ orderItems.post("/addOrderItem", requireLogin, createOrderItem)
  *   get:
  *     summary: Buyurtma bandi ro‘yxatini olish
  *     tags: [OrderItems]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Ro‘yxat qaytarildi
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-orderItems.get("/getOrderItems", requireLogin, getOrderItems)
+orderItems.get("/getOrderItems", authenticate, getOrderItems)
+
+/**
+ * @swagger
+ * /orderItems/searchOrderItem:
+ *   get:
+ *     summary: OrderItems qidiruvi
+ *     tags: [OrderItems]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Buyurtma bandi, buyurtma yoki mahsulotning to‘liq ID si
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '401':
+ *         description: Tizimga kirish kerak
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+orderItems.get("/searchOrderItem", authenticate, searchOrderItem)
 
 /**
  * @swagger
@@ -87,8 +114,6 @@ orderItems.get("/getOrderItems", requireLogin, getOrderItems)
  *   get:
  *     summary: Buyurtma bandi ID bo‘yicha olish
  *     tags: [OrderItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -103,14 +128,14 @@ orderItems.get("/getOrderItems", requireLogin, getOrderItems)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-orderItems.get("/getOrderItemById/:id", requireLogin, getOrderItemById)
+orderItems.get("/getOrderItemById/:id", authenticate, getOrderItemById)
 
 /**
  * @swagger
@@ -118,8 +143,6 @@ orderItems.get("/getOrderItemById/:id", requireLogin, getOrderItemById)
  *   put:
  *     summary: Buyurtma bandi yangilash
  *     tags: [OrderItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -150,28 +173,24 @@ orderItems.get("/getOrderItemById/:id", requireLogin, getOrderItemById)
  *                 minimum: 1
  *                 maximum: 2147483647
  *               unit_price:
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                     multipleOf: 0.01
- *                 example: '10000.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 10000
  *     responses:
  *       '200':
  *         description: Yangilandi
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-orderItems.put("/updateOrderItem/:id", requireLogin, updateOrderItem)
+orderItems.put("/updateOrderItem/:id", authenticate, updateOrderItem)
 
 /**
  * @swagger
@@ -179,8 +198,6 @@ orderItems.put("/updateOrderItem/:id", requireLogin, updateOrderItem)
  *   delete:
  *     summary: Buyurtma bandi o‘chirish
  *     tags: [OrderItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -195,13 +212,13 @@ orderItems.put("/updateOrderItem/:id", requireLogin, updateOrderItem)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-orderItems.delete("/deleteOrderItem/:id", requireLogin, deleteOrderItem)
+orderItems.delete("/deleteOrderItem/:id", authenticate, deleteOrderItem)
 
 module.exports = { orderItems }

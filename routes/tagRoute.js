@@ -1,8 +1,14 @@
 const { Router } = require("express")
 const tags = Router()
 
-const { createTag, getTags, getTagById, updateTag, deleteTag } = require("../controllers/tag.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createTag,
+    getTags,
+    getTagById,
+    updateTag,
+    deleteTag,
+} = require("../controllers/tag.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +23,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Teg qo‘shish
  *     tags: [Tags]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -37,14 +41,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-tags.post("/addTag", requireLogin, createTag)
+tags.post("/addTag", authenticate, createTag)
 
 /**
  * @swagger
@@ -94,8 +98,6 @@ tags.get("/getTagById/:id", getTagById)
  *   put:
  *     summary: Teg yangilash
  *     tags: [Tags]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -122,7 +124,7 @@ tags.get("/getTagById/:id", getTagById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -131,7 +133,7 @@ tags.get("/getTagById/:id", getTagById)
  *         description: Ichki server xatosi
  */
 
-tags.put("/updateTag/:id", requireLogin, updateTag)
+tags.put("/updateTag/:id", authenticate, updateTag)
 
 /**
  * @swagger
@@ -139,8 +141,6 @@ tags.put("/updateTag/:id", requireLogin, updateTag)
  *   delete:
  *     summary: Teg o‘chirish
  *     tags: [Tags]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -155,7 +155,7 @@ tags.put("/updateTag/:id", requireLogin, updateTag)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -164,6 +164,6 @@ tags.put("/updateTag/:id", requireLogin, updateTag)
  *         description: Ichki server xatosi
  */
 
-tags.delete("/deleteTag/:id", requireLogin, deleteTag)
+tags.delete("/deleteTag/:id", authenticate, deleteTag)
 
 module.exports = { tags }

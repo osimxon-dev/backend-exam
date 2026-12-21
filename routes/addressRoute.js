@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const addresses = Router()
 
-const { createAddress, getAddresses, getAddressById, updateAddress, deleteAddress } = require("../controllers/address.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createAddress,
+    getAddresses,
+    searchAddress,
+    getAddressById,
+    updateAddress,
+    deleteAddress,
+} = require("../controllers/address.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Manzil qo‘shish
  *     tags: [Addresses]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -54,12 +59,12 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-addresses.post("/addAddress", requireLogin, createAddress)
+addresses.post("/addAddress", authenticate, createAddress)
 
 /**
  * @swagger
@@ -67,18 +72,44 @@ addresses.post("/addAddress", requireLogin, createAddress)
  *   get:
  *     summary: Manzil ro‘yxatini olish
  *     tags: [Addresses]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Ro‘yxat qaytarildi
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-addresses.get("/getAddresses", requireLogin, getAddresses)
+addresses.get("/getAddresses", authenticate, getAddresses)
+
+/**
+ * @swagger
+ * /addresses/searchAddress:
+ *   get:
+ *     summary: Addresses qidiruvi
+ *     tags: [Addresses]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Shahar, tuman, ko‘cha, uy raqami yoki pochta indeksi
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '401':
+ *         description: Tizimga kirish kerak
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+addresses.get("/searchAddress", authenticate, searchAddress)
 
 /**
  * @swagger
@@ -86,8 +117,6 @@ addresses.get("/getAddresses", requireLogin, getAddresses)
  *   get:
  *     summary: Manzil ID bo‘yicha olish
  *     tags: [Addresses]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -102,14 +131,14 @@ addresses.get("/getAddresses", requireLogin, getAddresses)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-addresses.get("/getAddressById/:id", requireLogin, getAddressById)
+addresses.get("/getAddressById/:id", authenticate, getAddressById)
 
 /**
  * @swagger
@@ -117,8 +146,6 @@ addresses.get("/getAddressById/:id", requireLogin, getAddressById)
  *   put:
  *     summary: Manzil yangilash
  *     tags: [Addresses]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -162,14 +189,14 @@ addresses.get("/getAddressById/:id", requireLogin, getAddressById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-addresses.put("/updateAddress/:id", requireLogin, updateAddress)
+addresses.put("/updateAddress/:id", authenticate, updateAddress)
 
 /**
  * @swagger
@@ -177,8 +204,6 @@ addresses.put("/updateAddress/:id", requireLogin, updateAddress)
  *   delete:
  *     summary: Manzil o‘chirish
  *     tags: [Addresses]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -193,7 +218,7 @@ addresses.put("/updateAddress/:id", requireLogin, updateAddress)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -202,6 +227,6 @@ addresses.put("/updateAddress/:id", requireLogin, updateAddress)
  *         description: Ichki server xatosi
  */
 
-addresses.delete("/deleteAddress/:id", requireLogin, deleteAddress)
+addresses.delete("/deleteAddress/:id", authenticate, deleteAddress)
 
 module.exports = { addresses }

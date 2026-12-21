@@ -3,30 +3,6 @@ const cors = require("cors")
 const { connect } = require("mongoose")
 const swaggerJsdoc = require("swagger-jsdoc")
 const swaggerUi = require("swagger-ui-express")
-const { users } = require("./routes/userRoute")
-const { products } = require("./routes/productRoute")
-const { brands } = require("./routes/brandRoute")
-const { categories } = require("./routes/categoryRoute")
-const { addresses } = require("./routes/addressRoute")
-const { tags } = require("./routes/tagRoute")
-const { productTags } = require("./routes/productTagRoute")
-const { warehouses } = require("./routes/warehouseRoute")
-const { inventory } = require("./routes/inventoryRoute")
-const { cartItems } = require("./routes/cartItemRoute")
-const { coupons } = require("./routes/couponRoute")
-const { orders } = require("./routes/orderRoute")
-const { orderItems } = require("./routes/orderItemRoute")
-const { payments } = require("./routes/paymentRoute")
-const { reviews } = require("./routes/reviewRoute")
-const { User } = require("./model/userSchema")
-const { Brand } = require("./model/brandSchema")
-const { Category } = require("./model/categorySchema")
-const { Tag } = require("./model/tagSchema")
-const { ProductTag } = require("./model/productTagSchema")
-const { Inventory } = require("./model/inventorySchema")
-const { CartItem } = require("./model/cartItemSchema")
-const { Coupon } = require("./model/couponSchema")
-const { Payment } = require("./model/paymentSchema")
 require("dotenv").config({ quiet: true })
 
 const app = express()
@@ -35,34 +11,58 @@ app.use(cors({
     origin: ["http://localhost:3000", "https://localhost:3001"],
 }))
 
+const { users } = require("./routes/userRoute")
 app.use("/users", users)
+
+const { products } = require("./routes/productRoute")
 app.use("/products", products)
+
+const { brands } = require("./routes/brandRoute")
 app.use("/brands", brands)
+
+const { categories } = require("./routes/categoryRoute")
 app.use("/categories", categories)
+
+const { addresses } = require("./routes/addressRoute")
 app.use("/addresses", addresses)
+
+const { tags } = require("./routes/tagRoute")
 app.use("/tags", tags)
+
+const { productTags } = require("./routes/productTagRoute")
 app.use("/productTags", productTags)
+
+const { warehouses } = require("./routes/warehouseRoute")
 app.use("/warehouses", warehouses)
+
+const { inventory } = require("./routes/inventoryRoute")
 app.use("/inventory", inventory)
+
+const { cartItems } = require("./routes/cartItemRoute")
 app.use("/cartItems", cartItems)
+
+const { coupons } = require("./routes/couponRoute")
 app.use("/coupons", coupons)
+
+const { orders } = require("./routes/orderRoute")
 app.use("/orders", orders)
+
+const { orderItems } = require("./routes/orderItemRoute")
 app.use("/orderItems", orderItems)
+
+const { payments } = require("./routes/paymentRoute")
 app.use("/payments", payments)
+
+const { reviews } = require("./routes/reviewRoute")
 app.use("/reviews", reviews)
 
 const swaggerOptions = {
     swaggerDefinition: {
         openapi: "3.0.0",
         info: {
-            title: "Store API",
+            title: "Express API with Swagger",
             version: "1.0.0",
-            description: "Onlayn do‘kon ma’lumotlarini boshqarish uchun API",
-        },
-        components: {
-            securitySchemes: {
-                bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
-            },
+            description: "API documentation using Swagger",
         },
     },
     apis: [__dirname + "/routes/*.js"],
@@ -82,38 +82,30 @@ app.use((error, req, res, next) => {
         return res.status(413).json({ success: false, message: "So'rov hajmi juda katta" })
     }
 
-    console.error("Server xatosi:", error.name)
+    console.log(error)
     return res.status(500).json({ success: false, message: "Ichki server xatosi" })
 })
 
-async function startServer() {
+async function connectToDB() {
     if (!process.env.MONGO_URL) {
         throw new Error(".env faylida MONGO_URL belgilang")
     }
 
     await connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 5000 })
-    await Promise.all([
-        User.init(),
-        Brand.init(),
-        Category.init(),
-        Tag.init(),
-        ProductTag.init(),
-        Inventory.init(),
-        CartItem.init(),
-        Coupon.init(),
-        Payment.init(),
-    ])
 
-    const port = process.env.PORT || 3000
-    app.listen(port, "localhost", () => {
-        console.log(`Server http://localhost:${port}`)
-        console.log(`Swagger http://localhost:${port}/api-docs`)
-    })
+    console.log("MongoDB connected successfully")
 }
 
+const PORT = process.env.PORT || 3000
+
 if (require.main === module) {
-    startServer().catch((error) => {
-        console.error("Server ishga tushmadi:", error.message)
+    connectToDB().then(() => {
+        app.listen(PORT, "localhost", () => {
+            console.log("Server is running at http://localhost:" + PORT)
+            console.log("Swagger docs at http://localhost:" + PORT + "/api-docs")
+        })
+    }).catch((error) => {
+        console.log(error)
         process.exit(1)
     })
 }

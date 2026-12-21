@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const warehouses = Router()
 
-const { createWarehouse, getWarehouses, getWarehouseById, updateWarehouse, deleteWarehouse } = require("../controllers/warehouse.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createWarehouse,
+    getWarehouses,
+    searchWarehouse,
+    getWarehouseById,
+    updateWarehouse,
+    deleteWarehouse,
+} = require("../controllers/warehouse.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Ombor qo‘shish
  *     tags: [Warehouses]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -48,12 +53,12 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-warehouses.post("/addWarehouse", requireLogin, createWarehouse)
+warehouses.post("/addWarehouse", authenticate, createWarehouse)
 
 /**
  * @swagger
@@ -69,6 +74,32 @@ warehouses.post("/addWarehouse", requireLogin, createWarehouse)
  */
 
 warehouses.get("/getWarehouses", getWarehouses)
+
+/**
+ * @swagger
+ * /warehouses/searchWarehouse:
+ *   get:
+ *     summary: Warehouses qidiruvi
+ *     tags: [Warehouses]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Nomi, shahri, manzili yoki telefon raqami
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+warehouses.get("/searchWarehouse", searchWarehouse)
 
 /**
  * @swagger
@@ -103,8 +134,6 @@ warehouses.get("/getWarehouseById/:id", getWarehouseById)
  *   put:
  *     summary: Ombor yangilash
  *     tags: [Warehouses]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -142,14 +171,14 @@ warehouses.get("/getWarehouseById/:id", getWarehouseById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-warehouses.put("/updateWarehouse/:id", requireLogin, updateWarehouse)
+warehouses.put("/updateWarehouse/:id", authenticate, updateWarehouse)
 
 /**
  * @swagger
@@ -157,8 +186,6 @@ warehouses.put("/updateWarehouse/:id", requireLogin, updateWarehouse)
  *   delete:
  *     summary: Ombor o‘chirish
  *     tags: [Warehouses]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -173,7 +200,7 @@ warehouses.put("/updateWarehouse/:id", requireLogin, updateWarehouse)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -182,6 +209,6 @@ warehouses.put("/updateWarehouse/:id", requireLogin, updateWarehouse)
  *         description: Ichki server xatosi
  */
 
-warehouses.delete("/deleteWarehouse/:id", requireLogin, deleteWarehouse)
+warehouses.delete("/deleteWarehouse/:id", authenticate, deleteWarehouse)
 
 module.exports = { warehouses }

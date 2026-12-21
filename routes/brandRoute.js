@@ -4,6 +4,7 @@ const brands = Router()
 const {
     createBrand,
     getBrands,
+    searchBrand,
     getBrandById,
     updateBrand,
     deleteBrand,
@@ -73,6 +74,32 @@ brands.post("/addBrand", createBrand)
  */
 
 brands.get("/getBrands", getBrands)
+
+/**
+ * @swagger
+ * /brands/searchBrand:
+ *   get:
+ *     summary: Brands qidiruvi
+ *     tags: [Brands]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Nomi, mamlakati yoki veb-sayti
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+brands.get("/searchBrand", searchBrand)
 
 /**
  * @swagger

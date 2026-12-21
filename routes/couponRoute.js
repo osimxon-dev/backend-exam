@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const coupons = Router()
 
-const { createCoupon, getCoupons, getCouponById, updateCoupon, deleteCoupon } = require("../controllers/coupon.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createCoupon,
+    getCoupons,
+    searchCoupon,
+    getCouponById,
+    updateCoupon,
+    deleteCoupon,
+} = require("../controllers/coupon.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Kupon qo‘shish
  *     tags: [Coupons]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -55,14 +60,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-coupons.post("/addCoupon", requireLogin, createCoupon)
+coupons.post("/addCoupon", authenticate, createCoupon)
 
 /**
  * @swagger
@@ -78,6 +83,32 @@ coupons.post("/addCoupon", requireLogin, createCoupon)
  */
 
 coupons.get("/getCoupons", getCoupons)
+
+/**
+ * @swagger
+ * /coupons/searchCoupon:
+ *   get:
+ *     summary: Coupons qidiruvi
+ *     tags: [Coupons]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Kupon kodi
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+coupons.get("/searchCoupon", searchCoupon)
 
 /**
  * @swagger
@@ -112,8 +143,6 @@ coupons.get("/getCouponById/:id", getCouponById)
  *   put:
  *     summary: Kupon yangilash
  *     tags: [Coupons]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -158,7 +187,7 @@ coupons.get("/getCouponById/:id", getCouponById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -167,7 +196,7 @@ coupons.get("/getCouponById/:id", getCouponById)
  *         description: Ichki server xatosi
  */
 
-coupons.put("/updateCoupon/:id", requireLogin, updateCoupon)
+coupons.put("/updateCoupon/:id", authenticate, updateCoupon)
 
 /**
  * @swagger
@@ -175,8 +204,6 @@ coupons.put("/updateCoupon/:id", requireLogin, updateCoupon)
  *   delete:
  *     summary: Kupon o‘chirish
  *     tags: [Coupons]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -191,7 +218,7 @@ coupons.put("/updateCoupon/:id", requireLogin, updateCoupon)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -200,6 +227,6 @@ coupons.put("/updateCoupon/:id", requireLogin, updateCoupon)
  *         description: Ichki server xatosi
  */
 
-coupons.delete("/deleteCoupon/:id", requireLogin, deleteCoupon)
+coupons.delete("/deleteCoupon/:id", authenticate, deleteCoupon)
 
 module.exports = { coupons }

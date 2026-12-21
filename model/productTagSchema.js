@@ -7,7 +7,5 @@ const productTagSchema = new Schema({
     tag_id: { type: Schema.Types.ObjectId, ref: Tag, required: true },
 })
 
-productTagSchema.index({ product_id: 1, tag_id: 1 }, { unique: true })
-
 const ProductTag = model("productTag", productTagSchema, "product_tags")
 module.exports = { ProductTag }

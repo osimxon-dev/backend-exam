@@ -4,12 +4,13 @@ const users = Router()
 const {
     postRegister,
     postLogin,
-    requireUser,
     getUsers,
+    searchUser,
     getUserById,
     updateUser,
     deleteUser,
 } = require("../controllers/users.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -69,10 +70,17 @@ const {
  *     responses:
  *       '201':
  *         description: Foydalanuvchi yaratildi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
  *       '400':
- *         description: Validatsiya xatosi
- *       '409':
- *         description: Email band
+ *         description: Validatsiya xatosi yoki email band
  *       '500':
  *         description: Ichki server xatosi
  */
@@ -83,7 +91,7 @@ users.post("/register", postRegister)
  * @swagger
  * /users/postLogin:
  *   post:
- *     summary: Tizimga kirish va JWT olish
+ *     summary: Tizimga kirish
  *     tags: [Users]
  *     requestBody:
  *       required: true
@@ -106,20 +114,21 @@ users.post("/register", postRegister)
  *                 example: demo-parol123
  *     responses:
  *       '200':
- *         description: JWT token qaytarildi
+ *         description: JWT qaytarildi. Himoyalangan so‘rovda token Authorization headeriga Bearer shaklida yuboriladi.
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
- *                 success:
- *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                   example: Token
  *                 token:
  *                   type: string
  *       '400':
- *         description: Validatsiya xatosi
+ *         description: Validatsiya xatosi yoki noto‘g‘ri parol
  *       '401':
- *         description: Email yoki parol noto'g'ri
+ *         description: Email topilmadi yoki akkaunt faol emas
  *       '500':
  *         description: Ichki server xatosi
  */
@@ -132,30 +141,54 @@ users.post("/postLogin", postLogin)
  *   get:
  *     summary: Foydalanuvchilar ro'yxatini olish
  *     tags: [Users]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Foydalanuvchilarning ismi va familiyasi
  *       '401':
- *         description: JWT yo'q, yaroqsiz yoki akkaunt faol emas
+ *         description: Token yaroqsiz yoki akkaunt faol emas
  *       '500':
  *         description: Ichki server xatosi
  */
 
-users.get("/getUsers", requireUser, getUsers)
+users.get("/getUsers", authenticate, getUsers)
 
 /**
  * @swagger
- * /users/getUserById/{id}:
+ * /users/searchUser:
+ *   get:
+ *     summary: Users qidiruvi
+ *     tags: [Users]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Ismi yoki familiyasi
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '401':
+ *         description: Tizimga kirish kerak
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+users.get("/searchUser", authenticate, searchUser)
+
+/**
+ * @swagger
+ * /users/getUserById/{userId}:
  *   get:
  *     summary: O'z profilini olish
  *     tags: [Users]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: userId
  *         required: true
  *         description: MongoDB ObjectId
  *         schema:
@@ -167,26 +200,24 @@ users.get("/getUsers", requireUser, getUsers)
  *       '400':
  *         description: Noto'g'ri ID
  *       '401':
- *         description: JWT yo'q, yaroqsiz yoki akkaunt faol emas
+ *         description: Token yaroqsiz yoki akkaunt faol emas
  *       '403':
  *         description: Bu profilga kirish taqiqlangan
  *       '500':
  *         description: Ichki server xatosi
  */
 
-users.get("/getUserById/:id", requireUser, getUserById)
+users.get("/getUserById/:userId", authenticate, getUserById)
 
 /**
  * @swagger
- * /users/updateUserById/{id}:
+ * /users/updateUserById/{userId}:
  *   put:
  *     summary: O'z profilini yangilash
  *     tags: [Users]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: userId
  *         required: true
  *         description: MongoDB ObjectId
  *         schema:
@@ -240,7 +271,7 @@ users.get("/getUserById/:id", requireUser, getUserById)
  *       '400':
  *         description: Noto'g'ri ID
  *       '401':
- *         description: JWT yo'q, yaroqsiz yoki akkaunt faol emas
+ *         description: Token yaroqsiz yoki akkaunt faol emas
  *       '403':
  *         description: Bu profilga kirish taqiqlangan
  *       '404':
@@ -251,19 +282,17 @@ users.get("/getUserById/:id", requireUser, getUserById)
  *         description: Ichki server xatosi
  */
 
-users.put("/updateUserById/:id", requireUser, updateUser)
+users.put("/updateUserById/:userId", authenticate, updateUser)
 
 /**
  * @swagger
- * /users/deleteUser/{id}:
+ * /users/deleteUser/{userId}:
  *   delete:
  *     summary: O'z profilini o'chirish
  *     tags: [Users]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: userId
  *         required: true
  *         description: MongoDB ObjectId
  *         schema:
@@ -275,7 +304,7 @@ users.put("/updateUserById/:id", requireUser, updateUser)
  *       '400':
  *         description: Noto'g'ri ID
  *       '401':
- *         description: JWT yo'q, yaroqsiz yoki akkaunt faol emas
+ *         description: Token yaroqsiz yoki akkaunt faol emas
  *       '403':
  *         description: Bu profilga kirish taqiqlangan
  *       '409':
@@ -284,6 +313,6 @@ users.put("/updateUserById/:id", requireUser, updateUser)
  *         description: Ichki server xatosi
  */
 
-users.delete("/deleteUser/:id", requireUser, deleteUser)
+users.delete("/deleteUser/:userId", authenticate, deleteUser)
 
 module.exports = { users }

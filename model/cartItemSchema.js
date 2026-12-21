@@ -9,7 +9,5 @@ const cartItemSchema = new Schema({
     added_at: { type: Date, required: true, default: Date.now },
 })
 
-cartItemSchema.index({ user_id: 1, product_id: 1 }, { unique: true })
-
 const CartItem = model("cartItem", cartItemSchema, "cart_items")
 module.exports = { CartItem }

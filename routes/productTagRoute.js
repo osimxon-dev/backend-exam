@@ -1,8 +1,14 @@
 const { Router } = require("express")
 const productTags = Router()
 
-const { createProductTag, getProductTags, getProductTagById, updateProductTag, deleteProductTag } = require("../controllers/productTag.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createProductTag,
+    getProductTags,
+    getProductTagById,
+    updateProductTag,
+    deleteProductTag,
+} = require("../controllers/productTag.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +23,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Mahsulot tegi qo‘shish
  *     tags: [ProductTags]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -42,14 +46,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-productTags.post("/addProductTag", requireLogin, createProductTag)
+productTags.post("/addProductTag", authenticate, createProductTag)
 
 /**
  * @swagger
@@ -99,8 +103,6 @@ productTags.get("/getProductTagById/:id", getProductTagById)
  *   put:
  *     summary: Mahsulot tegi yangilash
  *     tags: [ProductTags]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -132,7 +134,7 @@ productTags.get("/getProductTagById/:id", getProductTagById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -141,7 +143,7 @@ productTags.get("/getProductTagById/:id", getProductTagById)
  *         description: Ichki server xatosi
  */
 
-productTags.put("/updateProductTag/:id", requireLogin, updateProductTag)
+productTags.put("/updateProductTag/:id", authenticate, updateProductTag)
 
 /**
  * @swagger
@@ -149,8 +151,6 @@ productTags.put("/updateProductTag/:id", requireLogin, updateProductTag)
  *   delete:
  *     summary: Mahsulot tegi o‘chirish
  *     tags: [ProductTags]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -165,13 +165,13 @@ productTags.put("/updateProductTag/:id", requireLogin, updateProductTag)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-productTags.delete("/deleteProductTag/:id", requireLogin, deleteProductTag)
+productTags.delete("/deleteProductTag/:id", authenticate, deleteProductTag)
 
 module.exports = { productTags }

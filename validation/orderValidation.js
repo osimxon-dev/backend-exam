@@ -1,24 +1,22 @@
 const Joi = require("joi")
 
-const money = Joi.alternatives().try(
-    Joi.string().pattern(/^\d{1,10}(\.\d{1,2})?$/),
-    Joi.number().strict().min(0).max(9999999999.99).precision(2),
-)
+const orderValidationSchema = Joi.object({
+    address_id: Joi.string().hex().length(24).required(),
+    coupon_id: Joi.string().hex().length(24).allow(null),
+    status: Joi.string().trim().max(20),
+    total_amount: Joi.number().min(0).max(9999999999.99).required(),
+    delivered_at: Joi.date().iso().allow(null),
+}).required()
 
-const orderFields = {
+const updateOrderValidationSchema = Joi.object({
     address_id: Joi.string().hex().length(24),
     coupon_id: Joi.string().hex().length(24).allow(null),
     status: Joi.string().trim().max(20),
-    total_amount: money,
+    total_amount: Joi.number().min(0).max(9999999999.99),
     delivered_at: Joi.date().iso().allow(null),
+}).min(1).required()
+
+module.exports = {
+    orderValidationSchema,
+    updateOrderValidationSchema,
 }
-
-const orderValidationSchema = Joi.object({
-    ...orderFields,
-    address_id: orderFields.address_id.required(),
-    total_amount: orderFields.total_amount.required(),
-}).required()
-
-const updateOrderValidationSchema = Joi.object(orderFields).min(1).required()
-
-module.exports = { orderValidationSchema, updateOrderValidationSchema }

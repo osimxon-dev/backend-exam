@@ -1,8 +1,15 @@
 const { Router } = require("express")
 const payments = Router()
 
-const { createPayment, getPayments, getPaymentById, updatePayment, deletePayment } = require("../controllers/payment.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createPayment,
+    getPayments,
+    searchPayment,
+    getPaymentById,
+    updatePayment,
+    deletePayment,
+} = require("../controllers/payment.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +24,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: To‘lov qo‘shish
  *     tags: [Payments]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -33,14 +38,10 @@ const { requireLogin } = require("../controllers/users.controller")
  *                 pattern: '^[0-9a-fA-F]{24}$'
  *                 description: Buyurtma ID si
  *               amount:
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                     multipleOf: 0.01
- *                 example: '10000.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 10000
  *               method:
  *                 type: string
  *                 maxLength: 20
@@ -62,14 +63,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-payments.post("/addPayment", requireLogin, createPayment)
+payments.post("/addPayment", authenticate, createPayment)
 
 /**
  * @swagger
@@ -77,18 +78,44 @@ payments.post("/addPayment", requireLogin, createPayment)
  *   get:
  *     summary: To‘lov ro‘yxatini olish
  *     tags: [Payments]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Ro‘yxat qaytarildi
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-payments.get("/getPayments", requireLogin, getPayments)
+payments.get("/getPayments", authenticate, getPayments)
+
+/**
+ * @swagger
+ * /payments/searchPayment:
+ *   get:
+ *     summary: Payments qidiruvi
+ *     tags: [Payments]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Usuli, holati, tranzaksiya kodi yoki to‘liq to‘lov va buyurtma ID si
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '401':
+ *         description: Tizimga kirish kerak
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+payments.get("/searchPayment", authenticate, searchPayment)
 
 /**
  * @swagger
@@ -96,8 +123,6 @@ payments.get("/getPayments", requireLogin, getPayments)
  *   get:
  *     summary: To‘lov ID bo‘yicha olish
  *     tags: [Payments]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -112,14 +137,14 @@ payments.get("/getPayments", requireLogin, getPayments)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
+payments.get("/getPaymentById/:id", authenticate, getPaymentById)
 
 /**
  * @swagger
@@ -127,8 +152,6 @@ payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
  *   put:
  *     summary: To‘lov yangilash
  *     tags: [Payments]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -151,14 +174,10 @@ payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
  *                 pattern: '^[0-9a-fA-F]{24}$'
  *                 description: Buyurtma ID si
  *               amount:
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                     multipleOf: 0.01
- *                 example: '10000.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 10000
  *               method:
  *                 type: string
  *                 maxLength: 20
@@ -180,7 +199,7 @@ payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -189,7 +208,7 @@ payments.get("/getPaymentById/:id", requireLogin, getPaymentById)
  *         description: Ichki server xatosi
  */
 
-payments.put("/updatePayment/:id", requireLogin, updatePayment)
+payments.put("/updatePayment/:id", authenticate, updatePayment)
 
 /**
  * @swagger
@@ -197,8 +216,6 @@ payments.put("/updatePayment/:id", requireLogin, updatePayment)
  *   delete:
  *     summary: To‘lov o‘chirish
  *     tags: [Payments]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -213,13 +230,13 @@ payments.put("/updatePayment/:id", requireLogin, updatePayment)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-payments.delete("/deletePayment/:id", requireLogin, deletePayment)
+payments.delete("/deletePayment/:id", authenticate, deletePayment)
 
 module.exports = { payments }

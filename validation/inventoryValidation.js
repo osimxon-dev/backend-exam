@@ -1,18 +1,18 @@
 const Joi = require("joi")
 
-const inventoryFields = {
+const inventoryValidationSchema = Joi.object({
+    product_id: Joi.string().hex().length(24).required(),
+    warehouse_id: Joi.string().hex().length(24).required(),
+    quantity: Joi.number().integer().min(0).max(2147483647).required(),
+}).required()
+
+const updateInventoryValidationSchema = Joi.object({
     product_id: Joi.string().hex().length(24),
     warehouse_id: Joi.string().hex().length(24),
     quantity: Joi.number().integer().min(0).max(2147483647),
+}).min(1).required()
+
+module.exports = {
+    inventoryValidationSchema,
+    updateInventoryValidationSchema,
 }
-
-const inventoryValidationSchema = Joi.object({
-    ...inventoryFields,
-    product_id: inventoryFields.product_id.required(),
-    warehouse_id: inventoryFields.warehouse_id.required(),
-    quantity: inventoryFields.quantity.required(),
-}).required()
-
-const updateInventoryValidationSchema = Joi.object(inventoryFields).min(1).required()
-
-module.exports = { inventoryValidationSchema, updateInventoryValidationSchema }

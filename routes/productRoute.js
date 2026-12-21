@@ -4,6 +4,7 @@ const products = Router()
 const {
     createProduct,
     getProducts,
+    searchProduct,
     getProductById,
     updateProduct,
     deleteProduct,
@@ -52,13 +53,10 @@ const {
  *                 example: Bluetooth quloqchin
  *               price:
  *                 description: Narx ikki kasr xonasigacha qabul qilinadi.
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                 example: '149900.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 149900
  *               discount_percent:
  *                 type: integer
  *                 minimum: 0
@@ -92,6 +90,32 @@ products.post("/addProduct", createProduct)
  */
 
 products.get("/getProducts", getProducts)
+
+/**
+ * @swagger
+ * /products/searchProduct:
+ *   get:
+ *     summary: Products qidiruvi
+ *     tags: [Products]
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         description: Nomi yoki tavsifi
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 120
+ *     responses:
+ *       '200':
+ *         description: Qidiruv natijalari
+ *       '400':
+ *         description: Qidiruv matni noto‘g‘ri
+ *       '500':
+ *         description: Ichki server xatosi
+ */
+
+products.get("/searchProduct", searchProduct)
 
 /**
  * @swagger
@@ -164,13 +188,10 @@ products.get("/getProductById/:id", getProductById)
  *                 example: Bluetooth quloqchin
  *               price:
  *                 description: Narx ikki kasr xonasigacha qabul qilinadi.
- *                 oneOf:
- *                   - type: string
- *                     pattern: '^[0-9]{1,10}([.][0-9]{1,2})?$'
- *                   - type: number
- *                     minimum: 0
- *                     maximum: 9999999999.99
- *                 example: '149900.00'
+ *                 type: number
+ *                 minimum: 0
+ *                 maximum: 9999999999.99
+ *                 example: 149900
  *               discount_percent:
  *                 type: integer
  *                 minimum: 0

@@ -9,11 +9,6 @@ const userSchema = new Schema({
         trim: true,
         lowercase: true,
         maxlength: 120,
-        index: {
-            name: "email_unique_string",
-            unique: true,
-            partialFilterExpression: { email: { $type: "string" } },
-        },
     },
     phone_number: { type: String, trim: true, maxlength: 20, default: null },
     password_hash: { type: String, required: true, select: false, maxlength: 255 },

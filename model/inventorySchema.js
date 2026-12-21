@@ -9,7 +9,5 @@ const inventorySchema = new Schema({
     updated_at: { type: Date, required: true, default: Date.now },
 })
 
-inventorySchema.index({ product_id: 1, warehouse_id: 1 }, { unique: true })
-
 const Inventory = model("inventory", inventorySchema, "inventory")
 module.exports = { Inventory }

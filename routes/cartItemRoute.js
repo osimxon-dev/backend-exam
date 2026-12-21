@@ -1,8 +1,14 @@
 const { Router } = require("express")
 const cartItems = Router()
 
-const { createCartItem, getCartItems, getCartItemById, updateCartItem, deleteCartItem } = require("../controllers/cartItem.controller")
-const { requireLogin } = require("../controllers/users.controller")
+const {
+    createCartItem,
+    getCartItems,
+    getCartItemById,
+    updateCartItem,
+    deleteCartItem,
+} = require("../controllers/cartItem.controller")
+const { authenticate } = require("../middleware/auth")
 
 /**
  * @swagger
@@ -17,8 +23,6 @@ const { requireLogin } = require("../controllers/users.controller")
  *   post:
  *     summary: Savat yozuvi qo‘shish
  *     tags: [CartItems]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -43,14 +47,14 @@ const { requireLogin } = require("../controllers/users.controller")
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '409':
  *         description: Takroriy yoki bog‘langan yozuv
  *       '500':
  *         description: Ichki server xatosi
  */
 
-cartItems.post("/addCartItem", requireLogin, createCartItem)
+cartItems.post("/addCartItem", authenticate, createCartItem)
 
 /**
  * @swagger
@@ -58,18 +62,16 @@ cartItems.post("/addCartItem", requireLogin, createCartItem)
  *   get:
  *     summary: Savat yozuvi ro‘yxatini olish
  *     tags: [CartItems]
- *     security:
- *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Ro‘yxat qaytarildi
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '500':
  *         description: Ichki server xatosi
  */
 
-cartItems.get("/getCartItems", requireLogin, getCartItems)
+cartItems.get("/getCartItems", authenticate, getCartItems)
 
 /**
  * @swagger
@@ -77,8 +79,6 @@ cartItems.get("/getCartItems", requireLogin, getCartItems)
  *   get:
  *     summary: Savat yozuvi ID bo‘yicha olish
  *     tags: [CartItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -93,14 +93,14 @@ cartItems.get("/getCartItems", requireLogin, getCartItems)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-cartItems.get("/getCartItemById/:id", requireLogin, getCartItemById)
+cartItems.get("/getCartItemById/:id", authenticate, getCartItemById)
 
 /**
  * @swagger
@@ -108,8 +108,6 @@ cartItems.get("/getCartItemById/:id", requireLogin, getCartItemById)
  *   put:
  *     summary: Savat yozuvi yangilash
  *     tags: [CartItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -142,7 +140,7 @@ cartItems.get("/getCartItemById/:id", requireLogin, getCartItemById)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '409':
@@ -151,7 +149,7 @@ cartItems.get("/getCartItemById/:id", requireLogin, getCartItemById)
  *         description: Ichki server xatosi
  */
 
-cartItems.put("/updateCartItem/:id", requireLogin, updateCartItem)
+cartItems.put("/updateCartItem/:id", authenticate, updateCartItem)
 
 /**
  * @swagger
@@ -159,8 +157,6 @@ cartItems.put("/updateCartItem/:id", requireLogin, updateCartItem)
  *   delete:
  *     summary: Savat yozuvi o‘chirish
  *     tags: [CartItems]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -175,13 +171,13 @@ cartItems.put("/updateCartItem/:id", requireLogin, updateCartItem)
  *       '400':
  *         description: ID yoki so‘rov ma’lumotlari noto‘g‘ri
  *       '401':
- *         description: JWT token kerak
+ *         description: Tizimga kirish kerak
  *       '404':
  *         description: Yozuv topilmadi
  *       '500':
  *         description: Ichki server xatosi
  */
 
-cartItems.delete("/deleteCartItem/:id", requireLogin, deleteCartItem)
+cartItems.delete("/deleteCartItem/:id", authenticate, deleteCartItem)
 
 module.exports = { cartItems }
